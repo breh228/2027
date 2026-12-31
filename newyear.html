@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>С Новым годом!</title>
+<meta name="claude:search" content="Новогодняя открытка для семьи: волшебная кнопка зажигает ёлку, гирлянду, снег и салют, показывает поздравление и отсчёт до 2027 года.">
+<link href="https://fonts.googleapis.com/css2?family=Lobster&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+html,body{margin:0;min-height:100%}
+body{background:linear-gradient(#0a1440,#23407a 75%,#4a6aa8);background-attachment:fixed;color:#fff;font-family:Nunito,system-ui,sans-serif;text-align:center;overflow-x:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+main{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:56px 16px 90px}
+#btn{width:210px;height:210px;border-radius:50%;border:6px solid #ffd45e;background:radial-gradient(circle at 35% 30%,#ff6b6b,#b3122e);color:#fff;font:30px Lobster,cursive;cursor:pointer;box-shadow:0 0 50px #ffd45e99;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{transform:scale(1.07)}}
+#party{display:none;width:100%;max-width:720px}
+.on #party{display:block}.on #btn{display:none}
+h1{font:400 clamp(44px,11vw,84px)/1.1 Lobster,cursive;color:#ffd45e;margin:8px 0;text-shadow:0 4px 0 #b3122e}
+h2{font-size:clamp(20px,5vw,30px);line-height:1.4;margin:8px 0 24px}
+.time{display:flex;gap:8px;justify-content:center}
+.time div{background:#fff;color:#16265c;border-radius:14px;padding:10px 0;width:74px;border-top:8px solid #b3122e}
+.time b{display:block;font-size:34px;font-variant-numeric:tabular-nums}
+#tree{margin:18px auto 0;font:22px/1.15 system-ui;white-space:pre;cursor:pointer}
+#tree span{display:inline-block;animation:blink 1.2s infinite alternate}
+@keyframes blink{to{filter:brightness(1.8) hue-rotate(60deg);transform:scale(1.15)}}
+.gifts button{font-size:44px;background:none;border:0;cursor:pointer;padding:6px}
+#wish{min-height:3em;font-size:19px;color:#ffe9a8}
+#garland{position:absolute;top:env(safe-area-inset-top,0);left:0;right:0;display:none;justify-content:space-around;border-top:3px solid #0c5c35}
+.on #garland{display:flex}
+#garland i{width:14px;height:22px;border-radius:50%;animation:glow 1s infinite alternate}
+@keyframes glow{to{opacity:.3}}
+#santa{position:fixed;top:9%;left:0;font-size:38px;white-space:nowrap;display:none;animation:fly 11s linear infinite;pointer-events:none}
+.on #santa{display:block}
+@keyframes fly{from{transform:translateX(-200px)}to{transform:translateX(110vw) translateY(60px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}#santa{display:none!important}}
+</style>
+</head>
+<body>
+<div id="garland" aria-hidden="true"></div>
+<div id="santa" aria-hidden="true"><span style="display:inline-block;transform:scaleX(-1)">🛷🦌🦌🦌</span></div>
+<canvas id="c"></canvas>
+<main>
+<button id="btn">Нажми на чудо 🎄</button>
+<section id="party">
+<h1>С Новым годом!</h1>
+<h2>Спасибо, мама, папа, дедушка, бабушка, за этот год! ❤️</h2>
+<p id="label">До 2027 года осталось</p>
+<div class="time"><div><b id="d">0</b>дней</div><div><b id="h">0</b>часов</div><div><b id="m">0</b>минут</div><div><b id="s">0</b>секунд</div></div>
+<div id="tree" title="Нажмите на ёлку"></div>
+<div class="gifts"><button aria-label="Подарок для мамы">🎁</button><button aria-label="Подарок для папы">🎁</button><button aria-label="Подарок для дедушки">🎁</button><button aria-label="Подарок для бабушки">🎁</button></div>
+<p id="wish" aria-live="polite">Откройте свои подарки 👆</p>
+<button id="demo" style="font:800 18px Nunito,sans-serif;background:#ffd45e;color:#16265c;border:0;border-radius:30px;padding:12px 22px;cursor:pointer">▶ Показать наступление 2027</button>
+<div id="ny" role="status" style="display:none;position:fixed;inset:0;z-index:1;background:#060c2bf2;place-content:center;font:clamp(64px,18vw,150px)/1.2 Lobster,cursive;color:#ffd45e;cursor:pointer"></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id),cv=$('c'),x=cv.getContext('2d');
+const colors=['#ff5a5f','#ffd45e','#5ee6a8','#6cc6ff','#e58cff'];
+let W,H,snow=[],sparks=[],on=false;
+function size(){W=cv.width=innerWidth;H=cv.height=innerHeight}
+size();onresize=size;
+for(let i=0;i<120;i++)snow.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*3});
+function boom(px=W*(.1+Math.random()*.8),py=H*(.1+Math.random()*.4)){
+const c=colors[Math.random()*5|0];
+for(let i=0;i<50;i++){const a=i/50*6.283,v=1+Math.random()*3;sparks.push({x:px,y:py,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:70,c})}}
+function draw(){
+x.clearRect(0,0,W,H);
+if(on){x.fillStyle='#fff';for(const f of snow){f.y+=f.r*.45;f.x+=Math.sin(f.y/40)*.5;if(f.y>H)f.y=-5;x.globalAlpha=.8;x.beginPath();x.arc(f.x,f.y,f.r,0,7);x.fill()}
+sparks=sparks.filter(p=>--p.l>0);for(const p of sparks){p.x+=p.vx;p.y+=p.vy;p.vy+=.03;x.globalAlpha=p.l/70;x.fillStyle=p.c;x.fillRect(p.x,p.y,3,3)}}
+requestAnimationFrame(draw)}
+draw();
+const balls=['🔴','🟡','🔵','🟣'];let tree='<span>⭐</span>\n';
+for(let r=2;r<=8;r++){for(let i=0;i<r;i++)tree+=(i+r)%3?'🌲':`<span style="animation-delay:${(i*r%5)/4}s">${balls[(i+r)%4]}</span>`;tree+='\n'}
+$('tree').innerHTML=tree+'🟫';
+for(let i=0;i<18;i++){const b=document.createElement('i');b.style.background=colors[i%5];b.style.boxShadow='0 0 12px '+colors[i%5];b.style.animationDelay=i%3*.3+'s';$('garland').append(b)}
+let audio;
+function chime(notes){try{audio=audio||new AudioContext();notes.forEach((f,i)=>{const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*.22;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.4);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.4)})}catch(e){}}
+const end=new Date(2027,0,1).getTime();let played=Date.now()>=end;
+function tick(){
+const t=Math.max(0,Math.floor((end-Date.now())/1000));
+$('d').textContent=t/86400|0;$('h').textContent=t/3600%24|0;$('m').textContent=t/60%60|0;$('s').textContent=t%60;
+if(!t){$('label').textContent='🎉 Ура! 2027 год наступил! 🥂';if(on&&!played){played=true;newYear()}}}
+let timer;
+function newYear(){const o=$('ny');let n=10;clearInterval(timer);o.style.display='grid';o.textContent=n;chime([880]);
+timer=setInterval(()=>{n--;if(n>0){o.textContent=n;chime([880])}else if(n===0){o.innerHTML='2027 🎉<br>Ура!';chime([523,659,784,1047,784,1047]);for(let i=0;i<14;i++)setTimeout(boom,i*250)}else if(n<-7){clearInterval(timer);o.style.display='none'}},1000)}
+$('demo').onclick=newYear;$('ny').onclick=()=>{clearInterval(timer);$('ny').style.display='none'};
+tick();setInterval(tick,1000);
+$('btn').onclick=()=>{on=true;document.body.classList.add('on');
+chime([659,659,659,659,659,659,659,784,523,587,659]);
+for(let i=0;i<5;i++)setTimeout(boom,i*300);setInterval(boom,1800)};
+const wishes=['Мама, пусть в новом году будет больше улыбок и отдыха! 🌷','Папа, пусть всё задуманное получится! 💪','Дедушка, крепкого здоровья и бодрости! 🍊','Бабушка, тепла, радости и уюта! 🫖'];
+document.querySelectorAll('.gifts button').forEach((b,i)=>b.onclick=()=>{b.textContent=['🌷','🏆','🍊','🧁'][i];$('wish').textContent=wishes[i];chime([784,1047])});
+addEventListener('pointerdown',e=>{if(on)boom(e.clientX,e.clientY)});
+</script>
+</body>
+</html>
